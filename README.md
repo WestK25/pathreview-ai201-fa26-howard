@@ -1,3 +1,44 @@
+# PathReview — versioned prompt regression testing
+
+A focused contribution to CodePath's existing AI-powered portfolio review application, completed across AI201 Units 7–10: issue selection and reproduction, solution planning, implementation/PR, and reflection.
+
+**[Upstream PR #116](https://github.com/codepath/pathreview-ai201-fa26-howard/pull/116)** · [Issue #12](https://github.com/codepath/pathreview-ai201-fa26-howard/issues/12) · [Contribution branch](https://github.com/WestK25/pathreview-ai201-fa26-howard/tree/test/12-versioned-prompt-snapshots) · [Changed test module](https://github.com/WestK25/pathreview-ai201-fa26-howard/blob/test/12-versioned-prompt-snapshots/tests/unit/test_prompt_templates.py) · [Plan](https://github.com/WestK25/pathreview-ai201-fa26-howard/blob/test/12-versioned-prompt-snapshots/PLAN.md)
+
+### Problem and design
+
+The original test computed an MD5 digest from the live prompt registry and asserted only the digest length. A meaning-changing edit to a released prompt still passed all 37 prompt tests.
+
+The contribution replaces that assertion with fixed SHA-256 expectations per (name, version), comparing each raw template against an independent recorded digest. An inventory test detects unrecorded or removed versions. Intentional wording changes require a new version and snapshot; no production prompts were changed.
+
+```mermaid
+flowchart LR
+    A[Versioned prompt registry] --> B[Raw get_template text]
+    B --> C[Compute SHA-256]
+    D[Recorded digest by name/version] --> E{Matches?}
+    C --> E
+    E -->|No| F[Named regression failure]
+    E -->|Yes| G[Pass]
+    A --> H[Check version inventory]
+    D --> H
+```
+
+| Verification | Recorded result |
+| --- | --- |
+| Prompt test module | 42 passing tests |
+| Unit suite | 380 passed, 53 expected failures inherited from upstream (375 passed on baseline) |
+| CI | Five checks passed on the submitted PR: lint, typecheck, unit, integration job and frontend |
+| Mutation checks | Rewording, whitespace change, missing snapshot for a new version and removing a recorded version detected |
+
+The integration job collected no tests; frontend tests passed in CI rather than locally. These are recorded submission results, not a fresh run. The [upstream PR](https://github.com/codepath/pathreview-ai201-fa26-howard/pull/116) is the authoritative review and status record.
+
+**Stack:** Python · pytest · hashlib · GitHub Actions · Git
+
+**Development context:** AI-assisted contribution to an existing shared codebase. My work was scoped to the prompt test and planning/journal artifacts, not the full PathReview application. The [journal](https://github.com/WestK25/pathreview-ai201-fa26-howard/blob/test/12-versioned-prompt-snapshots/JOURNAL.md) records agent assistance, reproduction, decisions and verification. No upstream code or submitted PR branch was changed for this portfolio presentation.
+
+---
+
+*The upstream application README follows for architectural context. The contribution is on the linked branch, not this fork's default branch.*
+
 # PathReview
 
 **AI-powered portfolio review assistant** that helps early-career developers strengthen their professional portfolios.
